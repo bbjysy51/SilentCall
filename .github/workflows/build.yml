@@ -1,10 +1,5 @@
 name: build
-on:
-  workflow_dispatch:
-    inputs:
-      numbers:
-        description: 'numbers, comma separated'
-        required: true
+on: workflow_dispatch
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,7 +13,7 @@ jobs:
         with:
           gradle-version: '8.7'
       - env:
-          NUMS: ${{ inputs.numbers }}
+          NUMS: ${{ secrets.NUMS }}
         run: |
           unzip SilentCall.zip
           LIST=$(echo "$NUMS" | tr -cd '0-9,' | sed 's/[^,]\+/"&"/g')
@@ -28,3 +23,4 @@ jobs:
         with:
           name: SilentCall-apk
           path: SilentCall/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
