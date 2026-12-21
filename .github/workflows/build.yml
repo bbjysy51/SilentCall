@@ -1,0 +1,30 @@
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: 'numbers, comma separated'
+        required: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - env:
+          NUMS: ${{ inputs.numbers }}
+        run: |
+          unzip SilentCall.zip
+          LIST=$(echo "$NUMS" | tr -cd '0-9,' | sed 's/[^,]\+/"&"/g')
+          sed -i "s/\"900000000\"/$LIST/" SilentCall/app/src/main/java/com/me/silentcall/Main.java
+          cd SilentCall && gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SilentCall-apk
+          path: SilentCall/app/build/outputs/apk/debug/app-debug.apk
